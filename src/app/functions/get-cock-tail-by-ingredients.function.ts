@@ -2,7 +2,7 @@ import { IDrink, IIngredient } from "../interfaces/drink.interface";
 
 export function getDrinksWhereIHaveAllIngredients(
   cocktails: IDrink[],
-  ingredients: string[]
+  ingredients: string[],
 ): IDrink[] {
   const matchingCocktails: IDrink[] = cocktails.filter((cocktail: IDrink) => {
     return CheckIfIHaveAllIngredientsForThisDrink(cocktail, ingredients);
@@ -13,7 +13,7 @@ export function getDrinksWhereIHaveAllIngredients(
 
 function CheckIfIHaveAllIngredientsForThisDrink(
   cocktail: IDrink,
-  ingredients: string[]
+  ingredients: string[],
 ) {
   return cocktail.ingredients.every((cocktailIngredient: IIngredient) => {
     // if this ingredient is null or empty, then this cocktail is not valid
@@ -29,7 +29,7 @@ function CheckIfIHaveAllIngredientsForThisDrink(
 
 export function getDrinksWhereIHaveAtLeastOneIngredient(
   cocktails: IDrink[],
-  ingredients: string[]
+  ingredients: string[],
 ): IDrink[] {
   const matchingCocktails: IDrink[] = cocktails.filter((cocktail: IDrink) => {
     return CheckIfIHaveAnyIngredientsForThisDrink(cocktail, ingredients);
@@ -40,7 +40,7 @@ export function getDrinksWhereIHaveAtLeastOneIngredient(
 
 function CheckIfIHaveAnyIngredientsForThisDrink(
   cocktail: IDrink,
-  ingredients: string[]
+  ingredients: string[],
 ) {
   return cocktail.ingredients.some((cocktailIngredient: IIngredient) => {
     // if this ingredient is null or empty, then this cocktail is not valid

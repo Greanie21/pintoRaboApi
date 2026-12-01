@@ -1,13 +1,15 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { readFileSync } from "fs";
+import { join } from "path";
 import { IDrink } from "../interfaces/drink.interface";
 
 export async function getCockTailDbController(): Promise<IDrink[]> {
   const _obj: IDrink[] = [];
   const alphabetArray: string[] = Array.from({ length: 26 }, (_, i) =>
-    String.fromCharCode(97 + i)
+    String.fromCharCode(97 + i),
   );
 
   for (const letter of alphabetArray) {
-    // const a = await getCockTailDb(letter);
     const a = getCockTailFromFiles(letter);
 
     if (a.length > 0) {
@@ -18,24 +20,30 @@ export async function getCockTailDbController(): Promise<IDrink[]> {
   return _obj;
 }
 
-function getCockTailFromFiles(letter: string) {
-  // read the file and store it in a variable
-  const data = require("../assets/cock-tail-db/" + letter + ".json");
+function getCockTailFromFiles(letter: string): IDrink[] {
+  try {
+    // Read the JSON file synchronously
+    const filePath = join(
+      process.cwd(),
+      "src/assets/cock-tail-db",
+      `${letter}.json`,
+    );
+    const data = JSON.parse(readFileSync(filePath, "utf-8"));
 
-  // extract the value of the key "drinks" and store it in a variable
-  const drinks: IDrink[] = drinkFactory(data.drinks);
-  return drinks;
+    return drinkFactory(data.drinks);
+  } catch (error) {
+    console.error(`Error reading file for letter ${letter}:`, error);
+    return [];
+  }
 }
 
 function drinkFactory(drinkUnformatted: any): IDrink[] {
-  if (drinkUnformatted === null || drinkUnformatted?.length === 0) {
+  if (!drinkUnformatted || drinkUnformatted.length === 0) {
     return [];
   }
 
-  let formattedDrinks: IDrink[] = [];
-
-  drinkUnformatted.forEach((element: any) => {
-    let formattedDrink: IDrink = {
+  return drinkUnformatted.map((element: any) => {
+    const formattedDrink: IDrink = {
       idDrink: -1,
       strDrink: "",
       strDrinkAlternate: "",
@@ -62,41 +70,24 @@ function drinkFactory(drinkUnformatted: any): IDrink[] {
     };
 
     ingredientsFactory(element, formattedDrink);
-
     formattedDrink.strDrink = formattedDrink.strDrink?.toLowerCase();
 
-    formattedDrinks.push(formattedDrink);
+    return formattedDrink;
   });
-
-  return formattedDrinks;
 }
 
 function ingredientsFactory(element: any, formattedDrink: IDrink) {
-  let continueLoop = true;
   let index = 1;
-  while (continueLoop) {
-    let ingredient = "";
-    let measure = "";
+  while (true) {
+    const ingredient = element[`strIngredient${index}`] || "";
+    const measure = element[`strMeasure${index}`] || "";
 
-    if ("strIngredient" + index in element) {
-      ingredient = element["strIngredient" + index];
-    }
-    if ("strMeasure" + index in element) {
-      measure = element["strMeasure" + index];
-    }
-
-    if (
-      (ingredient === "" || ingredient === null) &&
-      (measure === "" || measure === null)
-    ) {
-      continueLoop = false;
-      break;
-    }
+    if (!ingredient && !measure) break;
 
     formattedDrink.ingredients.push({
       id: null,
-      name: ingredient?.toLowerCase(),
-      measure: measure?.toLowerCase(),
+      name: ingredient.toLowerCase(),
+      measure: measure.toLowerCase(),
     });
 
     index++;

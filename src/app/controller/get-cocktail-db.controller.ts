@@ -26,7 +26,7 @@ function getCockTailFromFiles(letter: string): IDrink[] {
     const filePath = join(
       process.cwd(),
       "src/assets/cock-tail-db",
-      `${letter}.json`,
+      `${letter.toUpperCase()}.json`,
     );
     const data = JSON.parse(readFileSync(filePath, "utf-8"));
 
